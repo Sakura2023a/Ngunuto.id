@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B57D0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Ngunuta.id Studio — Jadwal & Checklist Konten</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #F8FAFD;
+      --surface: #FFFFFF;
+      --surface-container: #EEF2F9;
+      --primary: #0B57D0;
+      --on-primary: #FFFFFF;
+      --primary-container: #D3E3FD;
+      --on-primary-container: #041E49;
+      --secondary-container: #E8DEF8;
+      --on-secondary-container: #1D192B;
+      --tertiary-container: #C4EED0;
+      --on-tertiary-container: #072711;
+      --warning-container: #FEF7E0;
+      --on-warning-container: #5F370E;
+      --text: #1F1F1F;
+      --text-muted: #5F6368;
+      --outline: #C4C7C5;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(248, 250, 253, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid rgba(196, 199, 197, 0.45);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      margin: 0;
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-pill {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-pill:active { transform: scale(0.96); }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-tonal { background: var(--primary-container); color: var(--on-primary-container); }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    .summary-card {
+      background: linear-gradient(135deg, #0B57D0 0%, #1B6EF3 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(11, 87, 208, 0.22);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .summary-card h2 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .summary-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      opacity: 0.9;
+    }
+    .progress-bar-wrap {
+      margin-top: 14px;
+      background: rgba(255,255,255,0.25);
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: #A8DAB5;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .reminder-banner {
+      background: var(--surface);
+      border: 1px solid rgba(196, 199, 197, 0.6);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .reminder-info {
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+    .reminder-info strong { display: block; font-size: 0.88rem; margin-bottom: 2px; }
+    .reminder-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    input[type="time"] {
+      border: 1px solid var(--outline);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 18px 4px 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(196, 199, 197, 0.55);
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .badge-date { background: var(--surface-container); color: var(--text); }
+    .badge-shorts { background: #FCE8E6; color: #A50E0E; }
+    .badge-long { background: var(--secondary-container); color: var(--on-secondary-container); }
+    .badge-status-prod { background: var(--warning-container); color: var(--on-warning-container); }
+    .badge-status-ready { background: var(--primary-container); color: var(--on-primary-container); }
+    .badge-status-done { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 4px 0 6px;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+    .card-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: 0 0 12px;
+      line-height: 1.4;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(196, 199, 197, 0.6);
+      flex-wrap: wrap;
+    }
+    .step-counter {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .quick-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-xs {
+      border: 1px solid var(--outline);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-xs.active-ready {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+    .btn-xs.active-done {
+      background: var(--tertiary-container);
+      border-color: #1E8E3E;
+      color: var(--on-tertiary-container);
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid rgba(196, 199, 197, 0.7);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px 12px;
+      z-index: 30;
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 16px;
+      min-width: 72px;
+    }
+    .nav-item.active {
+      color: var(--on-primary-container);
+    }
+    .nav-item.active .nav-pill {
+      background: var(--primary-container);
+      padding: 3px 14px;
+      border-radius: 999px;
+    }
+    .nav-pill {
+      font-size: 0.95rem;
+      padding: 3px 14px;
+    }
+
+    /* Modal Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 28px 28px 0 0;
+      padding: 18px 20px 28px;
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: var(--outline);
+      border-radius: 999px;
+      margin: 0 auto 14px;
+    }
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--surface-container);
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .checklist-item input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--primary);
+    }
+    .field-group {
+      margin-top: 12px;
+    }
+    .field-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .field-group input, .field-group textarea {
+      width: 100%;
+      border: 1px solid var(--outline);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="brand">
+        <h1>Ngunuta.id Studio</h1>
+        <p>Jadwal & Checklist Konten • Des 2026</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-pill btn-tonal" onclick="exportICS()">📅 Alarm HP</button>
+        <button class="btn-pill btn-primary" id="installBtn" onclick="triggerInstall()" style="display:none;">📲 Instal</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="summary-card">
+      <div class="summary-row">
+        <div>
+          <h2 id="progressTitle">Progres Tayang Desember 2026</h2>
+          <p id="progressSubtitle">0 dari 13 video selesai tayang</p>
+        </div>
+        <div style="font-size:1.35rem;font-weight:800;" id="progressPct">0%</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="reminder-banner">
+      <div class="reminder-info">
+        <strong>🔔 Pengingat Jadwal Upload</strong>
+        <span id="notifStatus">Aktifkan notifikasi browser atau ekspor alarm ke kalender HP</span>
+      </div>
+      <div class="reminder-controls">
+        <input type="time" id="reminderTime" value="16:30" onchange="saveReminderTime()" />
+        <button class="btn-pill btn-tonal" onclick="enableNotifications()">Aktifkan</button>
+        <button class="btn-pill btn-primary" onclick="testNotification()">Tes</button>
+      </div>
+    </div>
+
+    <div id="contentList"></div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-filter="all" onclick="setFilter('all', this)">
+      <span class="nav-pill">📋</span>
+      <span id="navAll">Semua (13)</span>
+    </button>
+    <button class="nav-item" data-filter="prod" onclick="setFilter('prod', this)">
+      <span class="nav-pill">🎬</span>
+      <span id="navProd">Produksi (13)</span>
+    </button>
+    <button class="nav-item" data-filter="ready" onclick="setFilter('ready', this)">
+      <span class="nav-pill">✅</span>
+      <span id="navReady">Siap Upload (0)</span>
+    </button>
+    <button class="nav-item" data-filter="done" onclick="setFilter('done', this)">
+      <span class="nav-pill">🚀</span>
+      <span id="navDone">Tayang (0)</span>
+    </button>
+  </nav>
+
+  <div class="modal-backdrop" id="detailModal" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const STEPS = [
+      "1. Riset Fakta & Penulisan Skrip",
+      "2. Rekaman Voice Over (VO)",
+      "3. Pembuatan Visual / Animasi",
+      "4. Editing & Sound Effect",
+      "5. Thumbnail, Judul & SEO Deskripsi",
+      "6. Upload & Tautkan Related Video"
+    ];
+
+    const INITIAL_SCHEDULE = [
+      { id: "d14", week: "Pekan 1 • Mesin, Kelistrikan & Otomotif", date: "2026-12-14", dateLabel: "Sen, 14 Des • 17:00", format: "Shorts", title: "Bagaimana Aki Motor Terisi Lagi Saat Jalan?", desc: "Cara kerja spul/alternator mengubah putaran mesin menjadi listrik untuk mengisi ulang aki." },
+      { id: "d16", week: "Pekan 1 • Mesin, Kelistrikan & Otomotif", date: "2026-12-16", dateLabel: "Rab, 16 Des • 17:00", format: "Shorts", title: "Kenapa Rem Cakram Motor Bolong-Bolong, Tapi Mobil Biasa Polos?", desc: "Komparasi ventilasi sirip cakram mobil vs lubang pelepas panas & pemecah air pada cakram motor." },
+      { id: "d18", week: "Pekan 1 • Mesin, Kelistrikan & Otomotif", date: "2026-12-18", dateLabel: "Jum, 18 Des • 17:00", format: "Shorts", title: "Apa yang Terjadi di Dalam MCB Saat Listrik 'Jepret'?", desc: "Simulasi bimetal melengkung saat kelebihan beban dan magnet pemutus arus pendek." },
+      { id: "d19", week: "Pekan 1 • Mesin, Kelistrikan & Otomotif", date: "2026-12-19", dateLabel: "Sab, 19 Des • 17:00", format: "Shorts", title: "Cara Kerja Lampu Sein Motor Berkedip Otomatis", desc: "Peran komponen flasher termal & elektronik yang memutus-nyambung arus tiap detik." },
+      { id: "d20", week: "Pekan 1 • Mesin, Kelistrikan & Otomotif", date: "2026-12-20", dateLabel: "Min, 20 Des • 10:30", format: "Long-Form", title: "Cara Kerja Sepeda Motor dari Kunci Diputar Sampai Roda Berputar", desc: "Alur lengkap sistem starter, pembakaran 4-tak, transmisi, hingga kelistrikan (6–7 menit)." },
+
+      { id: "d21", week: "Pekan 2 • Sains di Rumah & Fenomena Alam", date: "2026-12-21", dateLabel: "Sen, 21 Des • 17:00", format: "Shorts", title: "Kenapa Air di Atas Daun Talas Membentuk Bola?", desc: "Visualisasi efek hidrofobik dan tegangan permukaan air pada struktur mikro daun." },
+      { id: "d23", week: "Pekan 2 • Sains di Rumah & Fenomena Alam", date: "2026-12-23", dateLabel: "Rab, 23 Des • 17:00", format: "Shorts", title: "Bagaimana Kulkas Membuat Dingin Padahal Belakangnya Panas?", desc: "Prinsip perpindahan kalor lewat pipa kapiler, kompresor, dan cairan refrigeran." },
+      { id: "d25", week: "Pekan 2 • Sains di Rumah & Fenomena Alam", date: "2026-12-25", dateLabel: "Jum, 25 Des • 17:00", format: "Shorts", title: "Kenapa Panci Presto Bikin Daging Empuk 3x Lebih Cepat?", desc: "Hubungan tekanan udara tertutup yang menaikkan titik didih air di atas 100°C." },
+      { id: "d26", week: "Pekan 2 • Sains di Rumah & Fenomena Alam", date: "2026-12-26", dateLabel: "Sab, 26 Des • 17:00", format: "Shorts", title: "Rahasia Termos Menjaga Air Tetap Panas Seharian", desc: "Lapisan dinding hampa udara (vakum) pemblokir perpindahan panas konduksi & konveksi." },
+      { id: "d27", week: "Pekan 2 • Sains di Rumah & Fenomena Alam", date: "2026-12-27", dateLabel: "Min, 27 Des • 10:30", format: "Long-Form", title: "Fisika di Dapur: 5 Benda Rumah Tangga yang Bekerja dengan Prinsip Sains Jenius", desc: "Bedah cara kerja rice cooker otomatis (magnet Curie), microwave, kulkas, dan kompor induksi." },
+
+      { id: "d28", week: "Pekan 3 • Teknologi & Spesial Akhir Tahun", date: "2026-12-28", dateLabel: "Sen, 28 Des • 17:00", format: "Shorts", title: "Kok HP Tahu Posisinya Miring? Rahasia Sensor Sekecil Butir Pasir!", desc: "Cara kerja sensor MEMS giroskop dan efek Coriolis saat layar berputar atau bermain game." },
+      { id: "d30", week: "Pekan 3 • Teknologi & Spesial Akhir Tahun", date: "2026-12-30", dateLabel: "Rab, 30 Des • 17:00", format: "Shorts", title: "Kenapa Sinyal HP Hilang di Dalam Lift?", desc: "Penjelasan visual singkat tentang efek Sangkar Faraday pada dinding logam lift." },
+      { id: "d31", week: "Pekan 3 • Teknologi & Spesial Akhir Tahun", date: "2026-12-31", dateLabel: "Kam, 31 Des • 17:00", format: "Shorts", title: "Kenapa Kembang Api Punya Warna-Warni Berbeda?", desc: "Spesial Tahun Baru: Sains unsur logam strontium (merah), tembaga (biru), dan natrium (kuning)." }
+    ];
+
+    let state = JSON.parse(localStorage.getItem("ngunuta_studio_v2") || "{}");
+    let currentFilter = "all";
+    let deferredPrompt = null;
+
+    function getItemState(id) {
+      if (!state[id]) {
+        state[id] = { checks: [false, false, false, false, false, false], url: "", notes: "" };
+      }
+      return state[id];
+    }
+
+    function saveState() {
+      localStorage.setItem("ngunuta_studio_v2", JSON.stringify(state));
+      render();
+    }
+
+    function getStatus(itemState) {
+      if (itemState.checks[5]) return "done";
+      const prodCount = itemState.checks.slice(0, 5).filter(Boolean).length;
+      if (prodCount === 5) return "ready";
+      return "prod";
+    }
+
+    function markReady(id, e) {
+      if (e) e.stopPropagation();
+      const s = getItemState(id);
+      const isAlreadyReady = getStatus(s) === "ready";
+      if (isAlreadyReady) {
+        s.checks = [false, false, false, false, false, false];
+      } else {
+        s.checks = [true, true, true, true, true, false];
+      }
+      saveState();
+    }
+
+    function markDone(id, e) {
+      if (e) e.stopPropagation();
+      const s = getItemState(id);
+      if (s.checks[5]) {
+        s.checks[5] = false;
+      } else {
+        s.checks = [true, true, true, true, true, true];
+      }
+      saveState();
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    }
+
+    function render() {
+      let countAll = INITIAL_SCHEDULE.length;
+      let countProd = 0, countReady = 0, countDone = 0;
+
+      INITIAL_SCHEDULE.forEach(item => {
+        const st = getStatus(getItemState(item.id));
+        if (st === "prod") countProd++;
+        else if (st === "ready") countReady++;
+        else if (st === "done") countDone++;
+      });
+
+      document.getElementById("navAll").textContent = `Semua (${countAll})`;
+      document.getElementById("navProd").textContent = `Produksi (${countProd})`;
+      document.getElementById("navReady").textContent = `Siap Upload (${countReady})`;
+      document.getElementById("navDone").textContent = `Tayang (${countDone})`;
+
+      const pct = Math.round((countDone / countAll) * 100);
+      document.getElementById("progressPct").textContent = `${pct}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+      document.getElementById("progressSubtitle").textContent = `${countDone} tayang • ${countReady} siap upload • ${countProd} tahap produksi`;
+
+      const container = document.getElementById("contentList");
+      container.innerHTML = "";
+      let lastWeek = "";
+
+      const filtered = INITIAL_SCHEDULE.filter(item => {
+        if (currentFilter === "all") return true;
+        return getStatus(getItemState(item.id)) === currentFilter;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card" style="text-align:center;padding:28px;color:var(--text-muted);">Belum ada video pada kategori ini.</div>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        if (item.week !== lastWeek) {
+          const h = document.createElement("div");
+          h.className = "section-title";
+          h.textContent = item.week;
+          container.appendChild(h);
+          lastWeek = item.week;
+        }
+
+        const s = getItemState(item.id);
+        const st = getStatus(s);
+        const doneSteps = s.checks.filter(Boolean).length;
+
+        const statusBadge = st === "done"
+          ? `<span class="badge badge-status-done">🚀 Sudah Tayang</span>`
+          : st === "ready"
+          ? `<span class="badge badge-status-ready">✅ Siap Upload</span>`
+          : `<span class="badge badge-status-prod">🎬 Produksi</span>`;
+
+        const formatBadge = item.format === "Shorts"
+          ? `<span class="badge badge-shorts">Shorts</span>`
+          : `<span class="badge badge-long">Long-Form</span>`;
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-header">
+            <div class="badges">
+              <span class="badge badge-date">${item.dateLabel}</span>
+              ${formatBadge}
+            </div>
+            ${statusBadge}
+          </div>
+          <div class="card-title" onclick="openDetail('${item.id}')">${item.title}</div>
+          <p class="card-desc">${item.desc}</p>
+          <div class="card-footer">
+            <span class="step-counter" onclick="openDetail('${item.id}')" style="cursor:pointer;">Checklist: ${doneSteps}/6 tahap ▾</span>
+            <div class="quick-actions">
+              <button class="btn-xs ${st === 'ready' ? 'active-ready' : ''}" onclick="markReady('${item.id}', event)">✓ Selesai Produksi</button>
+              <button class="btn-xs ${st === 'done' ? 'active-done' : ''}" onclick="markDone('${item.id}', event)">🚀 Upload</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function openDetail(id) {
+      const item = INITIAL_SCHEDULE.find(x => x.id === id);
+      const s = getItemState(id);
+      const st = getStatus(s);
+
+      let checksHtml = STEPS.map((label, idx) => `
+        <label class="checklist-item">
+          <input type="checkbox" ${s.checks[idx] ? "checked" : ""} onchange="toggleCheck('${id}', ${idx}, this.checked)" />
+          <span>${label}</span>
+        </label>
+      `).join("");
+
+      document.getElementById("modalContent").innerHTML = `
+        <div class="badges" style="margin-bottom:8px;">
+          <span class="badge badge-date">${item.dateLabel}</span>
+          <span class="badge ${item.format === 'Shorts' ? 'badge-shorts' : 'badge-long'}">${item.format}</span>
+        </div>
+        <h3 style="margin:0 0 6px;font-size:1.1rem;">${item.title}</h3>
+        <p style="margin:0 0 14px;font-size:0.84rem;color:var(--text-muted);">${item.desc}</p>
+        ${checksHtml}
+        <div class="field-group">
+          <label>Tautan Video YouTube (Opsional)</label>
+          <input type="url" placeholder="https://youtube.com/shorts/..." value="${s.url || ''}" onchange="updateField('${id}', 'url', this.value)" />
+        </div>
+        <div class="field-group">
+          <label>Catatan Skrip / Hook / Evaluasi</label>
+          <textarea rows="2" placeholder="Catat hook pembuka atau ide visual..." onchange="updateField('${id}', 'notes', this.value)">${s.notes || ''}</textarea>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:16px;">
+          <button class="btn-pill btn-tonal" style="flex:1;justify-content:center;" onclick="markReady('${id}');openDetail('${id}')">
+            ${st === 'ready' ? '↩ Batal Siap Upload' : '✅ Tandai Selesai Produksi'}
+          </button>
+          <button class="btn-pill btn-primary" style="flex:1;justify-content:center;" onclick="markDone('${id}');openDetail('${id}')">
+            ${st === 'done' ? '↩ Batal Tayang' : '🚀 Tandai Sudah Upload'}
+          </button>
+        </div>
+      `;
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function toggleCheck(id, idx, checked) {
+      const s = getItemState(id);
+      s.checks[idx] = checked;
+      saveState();
+      openDetail(id);
+    }
+
+    function updateField(id, key, val) {
+      const s = getItemState(id);
+      s[key] = val;
+      saveState();
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === "detailModal") {
+        document.getElementById("detailModal").classList.remove("open");
+      }
+    }
+
+    // Notifications & Calendar
+    function saveReminderTime() {
+      localStorage.setItem("ngunuta_reminder_time", document.getElementById("reminderTime").value);
+    }
+
+    async function enableNotifications() {
+      if (!("Notification" in window)) {
+        alert("Browser ini belum mendukung notifikasi web. Gunakan tombol 'Alarm HP' untuk menyinkronkan ke Kalender HP.");
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      document.getElementById("notifStatus").textContent = perm === "granted"
+        ? "✅ Notifikasi aktif! Pengingat akan muncul sesuai jadwal."
+        : "⚠️ Izin notifikasi ditolak browser.";
+    }
+
+    function testNotification() {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("Ngunuta.id Studio • Pengingat Upload", {
+          body: "Saatnya cek checklist & upload video terjadwal hari ini!"
+        });
+      } else {
+        enableNotifications();
+      }
+    }
+
+    function exportICS() {
+      const timeVal = document.getElementById("reminderTime").value || "16:30";
+      const [hh, mm] = timeVal.split(":");
+      let lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Ngunuta.id Studio//Jadwal Konten Des 2026//ID"
+      ];
+      INITIAL_SCHEDULE.forEach(item => {
+        const d = item.date.replace(/-/g, "");
+        const startHour = item.format === "Long-Form" ? "103000" : `${hh}${mm}00`;
+        const endHour = item.format === "Long-Form" ? "110000" : `${hh}${String(Math.min(59, Number(mm)+15)).padStart(2,"0")}00`;
+        lines.push(
+          "BEGIN:VEVENT",
+          `UID:${item.id}@ngunuta.id`,
+          `DTSTAMP:20261215T010000Z`,
+          `DTSTART:${d}T${startHour}`,
+          `DTEND:${d}T${endHour}`,
+          `SUMMARY:[Upload ${item.format}] ${item.title}`,
+          `DESCRIPTION:${item.desc}`,
+          "BEGIN:VALARM",
+          "TRIGGER:-PT15M",
+          "ACTION:DISPLAY",
+          "DESCRIPTION:Pengingat Upload Konten Ngunuta.id",
+          "END:VALARM",
+          "END:VEVENT"
+        );
+      });
+      lines.push("END:VCALENDAR");
+      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "jadwal_upload_ngunuta_des2026.ics";
+      a.click();
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installBtn").style.display = "inline-flex";
+    });
+
+    async function triggerInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        alert("Ketuk menu titik tiga (⋮) di browser HP lalu pilih 'Tambahkan ke layar utama' atau 'Instal aplikasi'.");
+      }
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    const savedTime = localStorage.getItem("ngunuta_reminder_time");
+    if (savedTime) document.getElementById("reminderTime").value = savedTime;
+
+    render();
+  </script>
+</body>
+</html>
