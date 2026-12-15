@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0B57D0" />
+  <meta name="theme-color" id="metaThemeColor" content="#0F172A" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Ngunuta.id Studio — Jadwal & Checklist Konten</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
     :root {
       --bg: #F8FAFD;
       --surface: #FFFFFF;
       --surface-container: #EEF2F9;
+      --header-bg: rgba(248, 250, 253, 0.92);
       --primary: #0B57D0;
       --on-primary: #FFFFFF;
       --primary-container: #D3E3FD;
@@ -24,13 +25,42 @@
       --on-tertiary-container: #072711;
       --warning-container: #FEF7E0;
       --on-warning-container: #5F370E;
+      --shorts-bg: #FCE8E6;
+      --shorts-text: #A50E0E;
       --text: #1F1F1F;
       --text-muted: #5F6368;
       --outline: #C4C7C5;
+      --card-border: rgba(196, 199, 197, 0.55);
+      --summary-gradient: linear-gradient(135deg, #0B57D0 0%, #1B6EF3 100%);
       --radius-lg: 24px;
       --radius-md: 16px;
       --radius-sm: 12px;
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0B1120;
+      --surface: #131C31;
+      --surface-container: #1E293B;
+      --header-bg: rgba(11, 17, 32, 0.92);
+      --primary: #38BDF8;
+      --on-primary: #082F49;
+      --primary-container: #1E3A5F;
+      --on-primary-container: #E0F2FE;
+      --secondary-container: #312E81;
+      --on-secondary-container: #E0E7FF;
+      --tertiary-container: #064E3B;
+      --on-tertiary-container: #A7F3D0;
+      --warning-container: #451A03;
+      --on-warning-container: #FDE68A;
+      --shorts-bg: #450A0A;
+      --shorts-text: #FECACA;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --outline: #334155;
+      --card-border: rgba(51, 65, 85, 0.75);
+      --summary-gradient: linear-gradient(135deg, #0F172A 0%, #0D9488 100%);
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -40,16 +70,18 @@
       background: var(--bg);
       color: var(--text);
       padding-bottom: 92px;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(248, 250, 253, 0.92);
+      background: var(--header-bg);
       backdrop-filter: blur(12px);
       padding: 16px 18px 12px;
-      border-bottom: 1px solid rgba(196, 199, 197, 0.45);
+      border-bottom: 1px solid var(--card-border);
+      transition: background 0.25s ease;
     }
 
     .top-bar {
@@ -62,9 +94,9 @@
     }
 
     .brand h1 {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       margin: 0;
-      color: var(--on-primary-container);
+      color: var(--text);
       font-weight: 700;
     }
     .brand p {
@@ -75,24 +107,32 @@
 
     .header-actions {
       display: flex;
+      align-items: center;
       gap: 8px;
     }
 
     .btn-pill {
       border: none;
       border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.8rem;
+      padding: 8px 13px;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: transform 0.15s ease, opacity 0.15s ease;
+      gap: 5px;
+      transition: transform 0.15s ease, background 0.2s ease;
     }
-    .btn-pill:active { transform: scale(0.96); }
+    .btn-pill:active { transform: scale(0.95); }
     .btn-primary { background: var(--primary); color: var(--on-primary); }
     .btn-tonal { background: var(--primary-container); color: var(--on-primary-container); }
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      justify-content: center;
+      font-size: 1rem;
+    }
 
     main {
       max-width: 720px;
@@ -101,12 +141,12 @@
     }
 
     .summary-card {
-      background: linear-gradient(135deg, #0B57D0 0%, #1B6EF3 100%);
+      background: var(--summary-gradient);
       color: #FFFFFF;
       border-radius: var(--radius-lg);
       padding: 18px;
       margin-bottom: 14px;
-      box-shadow: 0 8px 20px rgba(11, 87, 208, 0.22);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
     }
 
     .summary-row {
@@ -123,25 +163,25 @@
     .summary-card p {
       margin: 0;
       font-size: 0.82rem;
-      opacity: 0.9;
+      opacity: 0.92;
     }
     .progress-bar-wrap {
       margin-top: 14px;
-      background: rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.22);
       height: 8px;
       border-radius: 999px;
       overflow: hidden;
     }
     .progress-bar-fill {
       height: 100%;
-      background: #A8DAB5;
+      background: #34D399;
       width: 0%;
       transition: width 0.3s ease;
     }
 
     .reminder-banner {
       background: var(--surface);
-      border: 1px solid rgba(196, 199, 197, 0.6);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-md);
       padding: 12px 14px;
       margin-bottom: 16px;
@@ -157,6 +197,7 @@
       color: var(--text);
     }
     .reminder-info strong { display: block; font-size: 0.88rem; margin-bottom: 2px; }
+    .reminder-info span { color: var(--text-muted); }
     .reminder-controls {
       display: flex;
       align-items: center;
@@ -168,12 +209,12 @@
       border-radius: 10px;
       padding: 6px 10px;
       font-size: 0.82rem;
-      background: var(--bg);
+      background: var(--surface-container);
       color: var(--text);
     }
 
     .section-title {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -186,9 +227,9 @@
       border-radius: var(--radius-md);
       padding: 14px 16px;
       margin-bottom: 12px;
-      border: 1px solid rgba(196, 199, 197, 0.55);
+      border: 1px solid var(--card-border);
       box-shadow: var(--shadow);
-      transition: transform 0.15s ease;
+      transition: background 0.25s ease, border-color 0.25s ease;
     }
     .card-header {
       display: flex;
@@ -210,7 +251,7 @@
       border-radius: 999px;
     }
     .badge-date { background: var(--surface-container); color: var(--text); }
-    .badge-shorts { background: #FCE8E6; color: #A50E0E; }
+    .badge-shorts { background: var(--shorts-bg); color: var(--shorts-text); }
     .badge-long { background: var(--secondary-container); color: var(--on-secondary-container); }
     .badge-status-prod { background: var(--warning-container); color: var(--on-warning-container); }
     .badge-status-ready { background: var(--primary-container); color: var(--on-primary-container); }
@@ -236,7 +277,7 @@
       align-items: center;
       gap: 8px;
       padding-top: 10px;
-      border-top: 1px dashed rgba(196, 199, 197, 0.6);
+      border-top: 1px dashed var(--outline);
       flex-wrap: wrap;
     }
     .step-counter {
@@ -251,7 +292,7 @@
     }
     .btn-xs {
       border: 1px solid var(--outline);
-      background: var(--surface);
+      background: var(--surface-container);
       color: var(--text);
       border-radius: 10px;
       padding: 6px 10px;
@@ -266,7 +307,7 @@
     }
     .btn-xs.active-done {
       background: var(--tertiary-container);
-      border-color: #1E8E3E;
+      border-color: #10B981;
       color: var(--on-tertiary-container);
     }
 
@@ -277,11 +318,12 @@
       left: 0;
       right: 0;
       background: var(--surface);
-      border-top: 1px solid rgba(196, 199, 197, 0.7);
+      border-top: 1px solid var(--card-border);
       display: flex;
       justify-content: space-around;
       padding: 8px 6px 12px;
       z-index: 30;
+      transition: background 0.25s ease;
     }
     .nav-item {
       border: none;
@@ -315,7 +357,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.55);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -324,6 +366,7 @@
     .modal-backdrop.open { display: flex; }
     .modal-sheet {
       background: var(--surface);
+      color: var(--text);
       width: 100%;
       max-width: 720px;
       max-height: 88vh;
@@ -373,6 +416,8 @@
     .field-group input, .field-group textarea {
       width: 100%;
       border: 1px solid var(--outline);
+      background: var(--surface-container);
+      color: var(--text);
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 0.85rem;
@@ -388,6 +433,7 @@
         <p>Jadwal & Checklist Konten • Des 2026</p>
       </div>
       <div class="header-actions">
+        <button class="btn-pill btn-tonal btn-icon" id="themeToggleBtn" onclick="toggleTheme()" title="Ganti Mode Gelap / Terang" aria-label="Ganti Tema">🌙</button>
         <button class="btn-pill btn-tonal" onclick="exportICS()">📅 Alarm HP</button>
         <button class="btn-pill btn-primary" id="installBtn" onclick="triggerInstall()" style="display:none;">📲 Instal</button>
       </div>
@@ -480,6 +526,32 @@
     let state = JSON.parse(localStorage.getItem("ngunuta_studio_v2") || "{}");
     let currentFilter = "all";
     let deferredPrompt = null;
+
+    // Theme Management (Light / Dark)
+    function applyTheme(theme) {
+      const isDark = theme === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+      document.getElementById("themeToggleBtn").textContent = isDark ? "☀️" : "🌙";
+      document.getElementById("metaThemeColor").setAttribute("content", isDark ? "#0B1120" : "#F8FAFD");
+      localStorage.setItem("ngunuta_theme", isDark ? "dark" : "light");
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(current === "dark" ? "light" : "dark");
+    }
+
+    // Initialize saved theme or system preference
+    (function initTheme() {
+      const saved = localStorage.getItem("ngunuta_theme");
+      if (saved) {
+        applyTheme(saved);
+      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        applyTheme("dark");
+      } else {
+        applyTheme("light");
+      }
+    })();
 
     function getItemState(id) {
       if (!state[id]) {
@@ -671,7 +743,6 @@
       }
     }
 
-    // Notifications & Calendar
     function saveReminderTime() {
       localStorage.setItem("ngunuta_reminder_time", document.getElementById("reminderTime").value);
     }
