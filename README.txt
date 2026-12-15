@@ -15,3 +15,4 @@ PANDUAN INSTALASI & KONVERSI KE FILE .APK (ANDROID)
    - Opsi B (Offline di Laptop Linux / Windows via Website 2 APK Builder atau Capacitor):
      1) Gunakan folder hasil ekstrak ZIP ini sebagai direktori sumber HTML lokal (www).
      2) Klik Build APK untuk langsung menghasilkan file ngunuta-studio.apk.
+v1.0
