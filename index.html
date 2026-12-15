@@ -130,7 +130,7 @@
     .btn-pill:active { transform: scale(0.95); }
     .btn-primary { background: var(--primary); color: var(--on-primary); }
     .btn-tonal { background: var(--primary-container); color: var(--on-primary-container); }
-    .btn-danger { background: var(--danger-container); color: var(--on-danger-container); }
+    .btn-secondary { background: var(--secondary-container); color: var(--on-secondary-container); }
     .btn-icon {
       width: 35px;
       height: 35px;
@@ -256,6 +256,7 @@
       border-radius: 999px;
     }
     .badge-date { background: var(--surface-container); color: var(--text); }
+    .badge-reminder { background: var(--secondary-container); color: var(--on-secondary-container); }
     .badge-shorts { background: var(--shorts-bg); color: var(--shorts-text); }
     .badge-long { background: var(--secondary-container); color: var(--on-secondary-container); }
     .badge-status-prod { background: var(--warning-container); color: var(--on-warning-container); }
@@ -300,8 +301,8 @@
       background: var(--surface-container);
       color: var(--text);
       border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 0.75rem;
+      padding: 6px 9px;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -396,7 +397,7 @@
       color: var(--text);
       width: 100%;
       max-width: 720px;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
       border-radius: 28px 28px 0 0;
       padding: 18px 20px 28px;
@@ -456,6 +457,62 @@
       font-size: 0.85rem;
       font-family: inherit;
     }
+
+    /* 3-Button Action Grid in Detail Modal */
+    .modal-action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .modal-action-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 11px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      line-height: 1.25;
+      transition: transform 0.15s ease;
+    }
+    .modal-action-btn:active { transform: scale(0.96); }
+    .modal-action-btn span.ico { font-size: 1.1rem; }
+
+    /* Reminder Option Radio Pills */
+    .reminder-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .reminder-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--surface-container);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .reminder-option:has(input:checked) {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+    .reminder-option input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
   </style>
 </head>
 <body>
@@ -504,7 +561,7 @@
 
   <button class="fab-add" onclick="openAddModal()" aria-label="Tambah Jadwal Upload">
     <span>➕</span>
-    <span>Jadwal Upload</span>
+    <span>Jadwal Baru</span>
   </button>
 
   <nav class="bottom-nav">
@@ -534,7 +591,53 @@
     </div>
   </div>
 
-  <!-- Modal Tambah / Edit Jadwal Upload -->
+  <!-- Modal Atur Jadwal Upload & Pengingat Khusus Video -->
+  <div class="modal-backdrop" id="scheduleVideoModal" onclick="closeModalOnBackdrop(event, 'scheduleVideoModal')">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <h3 style="margin:0 0 4px;font-size:1.12rem;">📅 Atur Jadwal & Pengingat Upload</h3>
+      <p id="schedVideoSubtitle" style="margin:0 0 14px;font-size:0.83rem;color:var(--text-muted);font-weight:600;"></p>
+
+      <input type="hidden" id="schedTargetId" value="" />
+
+      <div class="field-row" style="margin-top:0;">
+        <div class="field-group" style="margin-top:0;">
+          <label>Tanggal Upload *</label>
+          <input type="date" id="schedDate" />
+        </div>
+        <div class="field-group" style="margin-top:0;">
+          <label>Jam Upload *</label>
+          <input type="time" id="schedTime" value="17:00" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Opsi Pengingat Sebelum Upload</label>
+        <div class="reminder-options">
+          <label class="reminder-option">
+            <input type="radio" name="reminderOffset" value="60" />
+            <span>1. 1 jam sebelum upload</span>
+          </label>
+          <label class="reminder-option">
+            <input type="radio" name="reminderOffset" value="15" checked />
+            <span>2. 15 menit sebelum upload</span>
+          </label>
+          <label class="reminder-option">
+            <input type="radio" name="reminderOffset" value="10" />
+            <span>3. 10 menit sebelum upload</span>
+          </label>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:18px;">
+        <button class="btn-pill btn-tonal" style="flex:1;justify-content:center;" onclick="closeModal('scheduleVideoModal')">Batal</button>
+        <button class="btn-pill btn-secondary" style="flex:1;justify-content:center;" onclick="saveVideoSchedule(true)">📅 Simpan & Alarm HP</button>
+        <button class="btn-pill btn-primary" style="flex:1;justify-content:center;" onclick="saveVideoSchedule(false)">💾 Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Judul Konten Baru -->
   <div class="modal-backdrop" id="addModal" onclick="closeModalOnBackdrop(event, 'addModal')">
     <div class="modal-sheet">
       <div class="sheet-handle"></div>
@@ -568,14 +671,23 @@
           </select>
         </div>
         <div class="field-group" style="margin-top:0;">
-          <label>Kategori / Pekan</label>
-          <input type="text" id="inputWeek" value="Jadwal Tambahan • Ngunuta.id" placeholder="Misal: Pekan 4 • Sains & Teknologi" />
+          <label>Opsi Pengingat</label>
+          <select id="inputReminder">
+            <option value="60">1 jam sebelum upload</option>
+            <option value="15" selected>15 menit sebelum upload</option>
+            <option value="10">10 menit sebelum upload</option>
+          </select>
         </div>
       </div>
 
       <div class="field-group">
+        <label>Kategori / Pekan</label>
+        <input type="text" id="inputWeek" value="Jadwal Tambahan • Ngunuta.id" placeholder="Misal: Pekan 4 • Sains & Teknologi" />
+      </div>
+
+      <div class="field-group">
         <label>Konsep / Hook Utama</label>
-        <textarea id="inputDesc" rows="3" placeholder="Ringkasan sudut pandang penjelasan atau visual pembuka..."></textarea>
+        <textarea id="inputDesc" rows="2" placeholder="Ringkasan sudut pandang penjelasan atau visual pembuka..."></textarea>
       </div>
 
       <div style="display:flex;gap:8px;margin-top:18px;">
@@ -595,31 +707,39 @@
       "6. Upload & Tautkan Related Video"
     ];
 
+    const REMINDER_LABELS = {
+      "60": "🔔 1 jam sebelum",
+      "15": "🔔 15 mnt sebelum",
+      "10": "🔔 10 mnt sebelum"
+    };
+
     const DEFAULT_SCHEDULE = [
-      { id: "d14", week: "Pekan 1 • Mesin, Kelistrikan & Otomotif", date: "2026-12-14", time: "17:00", format: "Shorts", title: "Bagaimana Aki Motor Terisi Lagi Saat Jalan?", desc: "Cara kerja spul/alternator mengubah putaran mesin menjadi listrik untuk mengisi ulang aki." },
-      { id: "d16", week: "Pekan 1 • Mesin, Kelistrikan & Otomotif", date: "2026-12-16", time: "17:00", format: "Shorts", title: "Kenapa Rem Cakram Motor Bolong-Bolong, Tapi Mobil Biasa Polos?", desc: "Komparasi ventilasi sirip cakram mobil vs lubang pelepas panas & pemecah air pada cakram motor." },
-      { id: "d18", week: "Pekan 1 • Mesin, Kelistrikan & Otomotif", date: "2026-12-18", time: "17:00", format: "Shorts", title: "Apa yang Terjadi di Dalam MCB Saat Listrik 'Jepret'?", desc: "Simulasi bimetal melengkung saat kelebihan beban dan magnet pemutus arus pendek." },
-      { id: "d19", week: "Pekan 1 • Mesin, Kelistrikan & Otomotif", date: "2026-12-19", time: "17:00", format: "Shorts", title: "Cara Kerja Lampu Sein Motor Berkedip Otomatis", desc: "Peran komponen flasher termal & elektronik yang memutus-nyambung arus tiap detik." },
-      { id: "d20", week: "Pekan 1 • Mesin, Kelistrikan & Otomotif", date: "2026-12-20", time: "10:30", format: "Long-Form", title: "Cara Kerja Sepeda Motor dari Kunci Diputar Sampai Roda Berputar", desc: "Alur lengkap sistem starter, pembakaran 4-tak, transmisi, hingga kelistrikan (6–7 menit)." },
+      { id: "d14", week: "Pekan 1 • Mesin, Kelistrikan & Otomotif", date: "2026-12-14", time: "17:00", reminder: "15", format: "Shorts", title: "Bagaimana Aki Motor Terisi Lagi Saat Jalan?", desc: "Cara kerja spul/alternator mengubah putaran mesin menjadi listrik untuk mengisi ulang aki." },
+      { id: "d16", week: "Pekan 1 • Mesin, Kelistrikan & Otomotif", date: "2026-12-16", time: "17:00", reminder: "15", format: "Shorts", title: "Kenapa Rem Cakram Motor Bolong-Bolong, Tapi Mobil Biasa Polos?", desc: "Komparasi ventilasi sirip cakram mobil vs lubang pelepas panas & pemecah air pada cakram motor." },
+      { id: "d18", week: "Pekan 1 • Mesin, Kelistrikan & Otomotif", date: "2026-12-18", time: "17:00", reminder: "15", format: "Shorts", title: "Apa yang Terjadi di Dalam MCB Saat Listrik 'Jepret'?", desc: "Simulasi bimetal melengkung saat kelebihan beban dan magnet pemutus arus pendek." },
+      { id: "d19", week: "Pekan 1 • Mesin, Kelistrikan & Otomotif", date: "2026-12-19", time: "17:00", reminder: "15", format: "Shorts", title: "Cara Kerja Lampu Sein Motor Berkedip Otomatis", desc: "Peran komponen flasher termal & elektronik yang memutus-nyambung arus tiap detik." },
+      { id: "d20", week: "Pekan 1 • Mesin, Kelistrikan & Otomotif", date: "2026-12-20", time: "10:30", reminder: "60", format: "Long-Form", title: "Cara Kerja Sepeda Motor dari Kunci Diputar Sampai Roda Berputar", desc: "Alur lengkap sistem starter, pembakaran 4-tak, transmisi, hingga kelistrikan (6–7 menit)." },
 
-      { id: "d21", week: "Pekan 2 • Sains di Rumah & Fenomena Alam", date: "2026-12-21", time: "17:00", format: "Shorts", title: "Kenapa Air di Atas Daun Talas Membentuk Bola?", desc: "Visualisasi efek hidrofobik dan tegangan permukaan air pada struktur mikro daun." },
-      { id: "d23", week: "Pekan 2 • Sains di Rumah & Fenomena Alam", date: "2026-12-23", time: "17:00", format: "Shorts", title: "Bagaimana Kulkas Membuat Dingin Padahal Belakangnya Panas?", desc: "Prinsip perpindahan kalor lewat pipa kapiler, kompresor, dan cairan refrigeran." },
-      { id: "d25", week: "Pekan 2 • Sains di Rumah & Fenomena Alam", date: "2026-12-25", time: "17:00", format: "Shorts", title: "Kenapa Panci Presto Bikin Daging Empuk 3x Lebih Cepat?", desc: "Hubungan tekanan udara tertutup yang menaikkan titik didih air di atas 100°C." },
-      { id: "d26", week: "Pekan 2 • Sains di Rumah & Fenomena Alam", date: "2026-12-26", time: "17:00", format: "Shorts", title: "Rahasia Termos Menjaga Air Tetap Panas Seharian", desc: "Lapisan dinding hampa udara (vakum) pemblokir perpindahan panas konduksi & konveksi." },
-      { id: "d27", week: "Pekan 2 • Sains di Rumah & Fenomena Alam", date: "2026-12-27", time: "10:30", format: "Long-Form", title: "Fisika di Dapur: 5 Benda Rumah Tangga yang Bekerja dengan Prinsip Sains Jenius", desc: "Bedah cara kerja rice cooker otomatis (magnet Curie), microwave, kulkas, dan kompor induksi." },
+      { id: "d21", week: "Pekan 2 • Sains di Rumah & Fenomena Alam", date: "2026-12-21", time: "17:00", reminder: "15", format: "Shorts", title: "Kenapa Air di Atas Daun Talas Membentuk Bola?", desc: "Visualisasi efek hidrofobik dan tegangan permukaan air pada struktur mikro daun." },
+      { id: "d23", week: "Pekan 2 • Sains di Rumah & Fenomena Alam", date: "2026-12-23", time: "17:00", reminder: "15", format: "Shorts", title: "Bagaimana Kulkas Membuat Dingin Padahal Belakangnya Panas?", desc: "Prinsip perpindahan kalor lewat pipa kapiler, kompresor, dan cairan refrigeran." },
+      { id: "d25", week: "Pekan 2 • Sains di Rumah & Fenomena Alam", date: "2026-12-25", time: "17:00", reminder: "15", format: "Shorts", title: "Kenapa Panci Presto Bikin Daging Empuk 3x Lebih Cepat?", desc: "Hubungan tekanan udara tertutup yang menaikkan titik didih air di atas 100°C." },
+      { id: "d26", week: "Pekan 2 • Sains di Rumah & Fenomena Alam", date: "2026-12-26", time: "17:00", reminder: "15", format: "Shorts", title: "Rahasia Termos Menjaga Air Tetap Panas Seharian", desc: "Lapisan dinding hampa udara (vakum) pemblokir perpindahan panas konduksi & konveksi." },
+      { id: "d27", week: "Pekan 2 • Sains di Rumah & Fenomena Alam", date: "2026-12-27", time: "10:30", reminder: "60", format: "Long-Form", title: "Fisika di Dapur: 5 Benda Rumah Tangga yang Bekerja dengan Prinsip Sains Jenius", desc: "Bedah cara kerja rice cooker otomatis (magnet Curie), microwave, kulkas, dan kompor induksi." },
 
-      { id: "d28", week: "Pekan 3 • Teknologi & Spesial Akhir Tahun", date: "2026-12-28", time: "17:00", format: "Shorts", title: "Kok HP Tahu Posisinya Miring? Rahasia Sensor Sekecil Butir Pasir!", desc: "Cara kerja sensor MEMS giroskop dan efek Coriolis saat layar berputar atau bermain game." },
-      { id: "d30", week: "Pekan 3 • Teknologi & Spesial Akhir Tahun", date: "2026-12-30", time: "17:00", format: "Shorts", title: "Kenapa Sinyal HP Hilang di Dalam Lift?", desc: "Penjelasan visual singkat tentang efek Sangkar Faraday pada dinding logam lift." },
-      { id: "d31", week: "Pekan 3 • Teknologi & Spesial Akhir Tahun", date: "2026-12-31", time: "17:00", format: "Shorts", title: "Kenapa Kembang Api Punya Warna-Warni Berbeda?", desc: "Spesial Tahun Baru: Sains unsur logam strontium (merah), tembaga (biru), dan natrium (kuning)." }
+      { id: "d28", week: "Pekan 3 • Teknologi & Spesial Akhir Tahun", date: "2026-12-28", time: "17:00", reminder: "15", format: "Shorts", title: "Kok HP Tahu Posisinya Miring? Rahasia Sensor Sekecil Butir Pasir!", desc: "Cara kerja sensor MEMS giroskop dan efek Coriolis saat layar berputar atau bermain game." },
+      { id: "d30", week: "Pekan 3 • Teknologi & Spesial Akhir Tahun", date: "2026-12-30", time: "17:00", reminder: "15", format: "Shorts", title: "Kenapa Sinyal HP Hilang di Dalam Lift?", desc: "Penjelasan visual singkat tentang efek Sangkar Faraday pada dinding logam lift." },
+      { id: "d31", week: "Pekan 3 • Teknologi & Spesial Akhir Tahun", date: "2026-12-31", time: "17:00", reminder: "15", format: "Shorts", title: "Kenapa Kembang Api Punya Warna-Warni Berbeda?", desc: "Spesial Tahun Baru: Sains unsur logam strontium (merah), tembaga (biru), dan natrium (kuning)." }
     ];
 
     let scheduleList = JSON.parse(localStorage.getItem("ngunuta_schedule_list_v1") || "null") || DEFAULT_SCHEDULE;
     let state = JSON.parse(localStorage.getItem("ngunuta_studio_v2") || "{}");
     let currentFilter = "all";
+    let activeTimers = [];
 
     function saveScheduleList() {
-      scheduleList.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      scheduleList.sort((a, b) => (a.date + (a.time || "17:00")).localeCompare(b.date + (b.time || "17:00")));
       localStorage.setItem("ngunuta_schedule_list_v1", JSON.stringify(scheduleList));
+      scheduleBrowserTimers();
     }
 
     function formatIndoDate(dateStr, timeStr) {
@@ -736,7 +856,7 @@
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="card" style="text-align:center;padding:28px;color:var(--text-muted);">Belum ada video pada kategori ini. Ketuk tombol <strong>➕ Jadwal Upload</strong> untuk menambahkan.</div>`;
+        container.innerHTML = `<div class="card" style="text-align:center;padding:28px;color:var(--text-muted);">Belum ada video pada kategori ini.</div>`;
         return;
       }
 
@@ -753,6 +873,7 @@
         const st = getStatus(s);
         const doneSteps = s.checks.filter(Boolean).length;
         const dateLabel = formatIndoDate(item.date, item.time);
+        const remBadge = item.reminder ? `<span class="badge badge-reminder">${REMINDER_LABELS[item.reminder] || "🔔 15 mnt sebelum"}</span>` : "";
 
         const statusBadge = st === "done"
           ? `<span class="badge badge-status-done">🚀 Sudah Tayang</span>`
@@ -771,15 +892,17 @@
             <div class="badges">
               <span class="badge badge-date">${dateLabel}</span>
               ${formatBadge}
+              ${remBadge}
             </div>
             ${statusBadge}
           </div>
           <div class="card-title" onclick="openDetail('${item.id}')">${item.title}</div>
           <p class="card-desc">${item.desc || "Belum ada deskripsi konsep."}</p>
           <div class="card-footer">
-            <span class="step-counter" onclick="openDetail('${item.id}')" style="cursor:pointer;">Checklist: ${doneSteps}/6 tahap ▾</span>
+            <span class="step-counter" onclick="openDetail('${item.id}')" style="cursor:pointer;">Checklist: ${doneSteps}/6 ▾</span>
             <div class="quick-actions">
-              <button class="btn-xs ${st === 'ready' ? 'active-ready' : ''}" onclick="markReady('${item.id}', event)">✓ Selesai Produksi</button>
+              <button class="btn-xs ${st === 'ready' ? 'active-ready' : ''}" onclick="markReady('${item.id}', event)">✓ Produksi</button>
+              <button class="btn-xs" onclick="openScheduleVideoModal('${item.id}', event)">📅 Jadwal</button>
               <button class="btn-xs ${st === 'done' ? 'active-done' : ''}" onclick="markDone('${item.id}', event)">🚀 Upload</button>
             </div>
           </div>
@@ -794,6 +917,7 @@
       const s = getItemState(id);
       const st = getStatus(s);
       const dateLabel = formatIndoDate(item.date, item.time);
+      const remText = REMINDER_LABELS[item.reminder || "15"] || "🔔 15 mnt sebelum";
 
       let checksHtml = STEPS.map((label, idx) => `
         <label class="checklist-item">
@@ -807,9 +931,10 @@
           <div class="badges">
             <span class="badge badge-date">${dateLabel}</span>
             <span class="badge ${item.format === 'Shorts' ? 'badge-shorts' : 'badge-long'}">${item.format}</span>
+            <span class="badge badge-reminder">${remText}</span>
           </div>
           <div style="display:flex;gap:6px;">
-            <button class="btn-xs" onclick="openEditModal('${id}')">✏️ Edit Jadwal</button>
+            <button class="btn-xs" onclick="openEditModal('${id}')">✏️ Edit</button>
             <button class="btn-xs" style="color:#EF4444;" onclick="deleteScheduleItem('${id}')">🗑️</button>
           </div>
         </div>
@@ -824,23 +949,77 @@
           <label>Catatan Skrip / Hook / Evaluasi</label>
           <textarea rows="2" placeholder="Catat hook pembuka atau ide visual..." onchange="updateField('${id}', 'notes', this.value)">${s.notes || ''}</textarea>
         </div>
-        <div style="display:flex;gap:8px;margin-top:16px;">
-          <button class="btn-pill btn-tonal" style="flex:1;justify-content:center;" onclick="markReady('${id}');openDetail('${id}')">
-            ${st === 'ready' ? '↩ Batal Siap Upload' : '✅ Tandai Selesai Produksi'}
+        <div class="modal-action-grid">
+          <button class="modal-action-btn btn-tonal" onclick="markReady('${id}');openDetail('${id}')">
+            <span class="ico">✅</span>
+            <span>${st === 'ready' ? 'Batal Produksi' : 'Tandai Selesai Produksi'}</span>
           </button>
-          <button class="btn-pill btn-primary" style="flex:1;justify-content:center;" onclick="markDone('${id}');openDetail('${id}')">
-            ${st === 'done' ? '↩ Batal Tayang' : '🚀 Tandai Sudah Upload'}
+          <button class="modal-action-btn btn-secondary" onclick="openScheduleVideoModal('${id}')">
+            <span class="ico">📅</span>
+            <span>Jadwal Upload</span>
+          </button>
+          <button class="modal-action-btn btn-primary" onclick="markDone('${id}');openDetail('${id}')">
+            <span class="ico">🚀</span>
+            <span>${st === 'done' ? 'Batal Upload' : 'Tandai Sudah Upload'}</span>
           </button>
         </div>
       `;
       document.getElementById("detailModal").classList.add("open");
     }
 
+    // Modal Jadwal Upload & Pengingat (1 jam, 15 menit, 10 menit)
+    function openScheduleVideoModal(id, e) {
+      if (e) e.stopPropagation();
+      const item = scheduleList.find(x => x.id === id);
+      if (!item) return;
+      closeModal("detailModal");
+
+      document.getElementById("schedTargetId").value = item.id;
+      document.getElementById("schedVideoSubtitle").textContent = item.title;
+      document.getElementById("schedDate").value = item.date;
+      document.getElementById("schedTime").value = item.time || "17:00";
+
+      const remVal = String(item.reminder || "15");
+      document.querySelectorAll('input[name="reminderOffset"]').forEach(radio => {
+        radio.checked = (radio.value === remVal);
+      });
+
+      document.getElementById("scheduleVideoModal").classList.add("open");
+    }
+
+    function saveVideoSchedule(alsoExportCalendar) {
+      const id = document.getElementById("schedTargetId").value;
+      const date = document.getElementById("schedDate").value;
+      const time = document.getElementById("schedTime").value || "17:00";
+      const selectedRadio = document.querySelector('input[name="reminderOffset"]:checked');
+      const reminder = selectedRadio ? selectedRadio.value : "15";
+
+      if (!date) {
+        alert("Pilih tanggal upload terlebih dahulu.");
+        return;
+      }
+
+      const idx = scheduleList.findIndex(x => x.id === id);
+      if (idx !== -1) {
+        scheduleList[idx].date = date;
+        scheduleList[idx].time = time;
+        scheduleList[idx].reminder = reminder;
+        saveScheduleList();
+        render();
+        closeModal("scheduleVideoModal");
+
+        if (alsoExportCalendar) {
+          exportSingleICS(scheduleList[idx]);
+        } else if ("Notification" in window && Notification.permission !== "granted") {
+          enableNotifications();
+        }
+      }
+    }
+
     function openAddModal() {
       document.getElementById("formModalTitle").textContent = "➕ Tambah Jadwal Upload Baru";
       document.getElementById("editItemId").value = "";
       document.getElementById("inputTitle").value = "";
-      // Default tomorrow or Jan 1, 2027
       const today = new Date();
       const yyyy = today.getFullYear();
       const mm = String(today.getMonth() + 1).padStart(2, "0");
@@ -848,6 +1027,7 @@
       document.getElementById("inputDate").value = `${yyyy}-${mm}-${dd}`;
       document.getElementById("inputTime").value = document.getElementById("reminderTime").value || "17:00";
       document.getElementById("inputFormat").value = "Shorts";
+      document.getElementById("inputReminder").value = "15";
       document.getElementById("inputWeek").value = "Jadwal Tambahan • Ngunuta.id";
       document.getElementById("inputDesc").value = "";
       document.getElementById("addModal").classList.add("open");
@@ -857,12 +1037,13 @@
       const item = scheduleList.find(x => x.id === id);
       if (!item) return;
       closeModal("detailModal");
-      document.getElementById("formModalTitle").textContent = "✏️ Edit Jadwal Upload";
+      document.getElementById("formModalTitle").textContent = "✏️ Edit Konten & Jadwal";
       document.getElementById("editItemId").value = item.id;
       document.getElementById("inputTitle").value = item.title;
       document.getElementById("inputDate").value = item.date;
       document.getElementById("inputTime").value = item.time || "17:00";
       document.getElementById("inputFormat").value = item.format;
+      document.getElementById("inputReminder").value = item.reminder || "15";
       document.getElementById("inputWeek").value = item.week;
       document.getElementById("inputDesc").value = item.desc || "";
       document.getElementById("addModal").classList.add("open");
@@ -873,6 +1054,7 @@
       const date = document.getElementById("inputDate").value;
       const time = document.getElementById("inputTime").value || "17:00";
       const format = document.getElementById("inputFormat").value;
+      const reminder = document.getElementById("inputReminder").value || "15";
       const week = document.getElementById("inputWeek").value.trim() || "Jadwal Tambahan • Ngunuta.id";
       const desc = document.getElementById("inputDesc").value.trim();
       const editId = document.getElementById("editItemId").value;
@@ -885,11 +1067,11 @@
       if (editId) {
         const idx = scheduleList.findIndex(x => x.id === editId);
         if (idx !== -1) {
-          scheduleList[idx] = { ...scheduleList[idx], title, date, time, format, week, desc };
+          scheduleList[idx] = { ...scheduleList[idx], title, date, time, format, reminder, week, desc };
         }
       } else {
         const newId = "custom_" + Date.now();
-        scheduleList.push({ id: newId, week, date, time, format, title, desc });
+        scheduleList.push({ id: newId, week, date, time, format, reminder, title, desc });
       }
 
       saveScheduleList();
@@ -940,8 +1122,9 @@
       }
       const perm = await Notification.requestPermission();
       document.getElementById("notifStatus").textContent = perm === "granted"
-        ? "✅ Notifikasi aktif! Pengingat akan muncul sesuai jadwal."
+        ? "✅ Notifikasi aktif! Pengingat akan muncul sesuai waktu pilihan."
         : "⚠️ Izin notifikasi ditolak browser.";
+      if (perm === "granted") scheduleBrowserTimers();
     }
 
     function testNotification() {
@@ -954,17 +1137,44 @@
       }
     }
 
-    function exportICS() {
+    function scheduleBrowserTimers() {
+      activeTimers.forEach(t => clearTimeout(t));
+      activeTimers = [];
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+      const now = Date.now();
+      scheduleList.forEach(item => {
+        if (getStatus(getItemState(item.id)) === "done") return;
+        const [y, m, d] = item.date.split("-").map(Number);
+        const [hh, mm] = (item.time || "17:00").split(":").map(Number);
+        const uploadMs = new Date(y, m - 1, d, hh, mm, 0).getTime();
+        const offsetMin = Number(item.reminder || 15);
+        const triggerMs = uploadMs - offsetMin * 60 * 1000;
+        const delay = triggerMs - now;
+
+        if (delay > 0 && delay < 24 * 60 * 60 * 1000) {
+          const timerId = setTimeout(() => {
+            new Notification(`⏰ ${offsetMin} Menit Lagi Upload (${item.time})`, {
+              body: `${item.format}: ${item.title}`
+            });
+          }, delay);
+          activeTimers.push(timerId);
+        }
+      });
+    }
+
+    function buildICSForItems(items, filename) {
       let lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
         "PRODID:-//Ngunuta.id Studio//Jadwal Konten//ID"
       ];
-      scheduleList.forEach(item => {
+      items.forEach(item => {
         const d = item.date.replace(/-/g, "");
         const [hh, mm] = (item.time || "17:00").split(":");
         const startHour = `${hh}${mm}00`;
         const endHour = `${hh}${String(Math.min(59, Number(mm) + 15)).padStart(2, "0")}00`;
+        const offsetMin = Number(item.reminder || 15);
         lines.push(
           "BEGIN:VEVENT",
           `UID:${item.id}@ngunuta.id`,
@@ -974,9 +1184,9 @@
           `SUMMARY:[Upload ${item.format}] ${item.title}`,
           `DESCRIPTION:${item.desc || ""}`,
           "BEGIN:VALARM",
-          "TRIGGER:-PT15M",
+          `TRIGGER:-PT${offsetMin}M`,
           "ACTION:DISPLAY",
-          "DESCRIPTION:Pengingat Upload Konten Ngunuta.id",
+          `DESCRIPTION:Pengingat ${offsetMin} menit sebelum upload Ngunuta.id`,
           "END:VALARM",
           "END:VEVENT"
         );
@@ -985,8 +1195,16 @@
       const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "jadwal_upload_ngunuta.ics";
+      a.download = filename;
       a.click();
+    }
+
+    function exportICS() {
+      buildICSForItems(scheduleList, "jadwal_upload_semua_ngunuta.ics");
+    }
+
+    function exportSingleICS(item) {
+      buildICSForItems([item], `jadwal_${item.id}_ngunuta.ics`);
     }
 
     if ("serviceWorker" in navigator) {
