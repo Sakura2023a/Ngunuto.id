@@ -6,7 +6,7 @@
   <meta name="theme-color" id="metaThemeColor" content="#0F172A" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Ngunuta.id Studio — Jadwal & Checklist Konten</title>
+  <title>Ngunuta.id Studio — Jadwal, Checklist & Dashboard Konten</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -38,6 +38,7 @@
       --radius-md: 16px;
       --radius-sm: 12px;
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      --sidebar-width: 260px;
     }
 
     [data-theme="dark"] {
@@ -77,6 +78,10 @@
       transition: background 0.25s ease, color 0.25s ease;
     }
 
+    aside.pc-sidebar {
+      display: none;
+    }
+
     header {
       position: sticky;
       top: 0;
@@ -113,6 +118,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .btn-pill {
@@ -145,13 +151,22 @@
       padding: 14px 16px;
     }
 
+    .dashboard-top-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
     .summary-card {
       background: var(--summary-gradient);
       color: #FFFFFF;
       border-radius: var(--radius-lg);
       padding: 18px;
-      margin-bottom: 14px;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .summary-row {
@@ -188,8 +203,7 @@
       background: var(--surface);
       border: 1px solid var(--card-border);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
-      margin-bottom: 16px;
+      padding: 14px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -218,6 +232,9 @@
       color: var(--text);
     }
 
+    .section-group {
+      margin-bottom: 22px;
+    }
     .section-title {
       font-size: 0.82rem;
       font-weight: 700;
@@ -226,15 +243,25 @@
       color: var(--text-muted);
       margin: 18px 4px 10px;
     }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
 
     .card {
       background: var(--surface);
       border-radius: var(--radius-md);
-      padding: 14px 16px;
-      margin-bottom: 12px;
+      padding: 15px 16px;
       border: 1px solid var(--card-border);
       box-shadow: var(--shadow);
-      transition: background 0.25s ease, border-color 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+    .card:hover {
+      border-color: var(--primary);
     }
     .card-header {
       display: flex;
@@ -270,11 +297,15 @@
       line-height: 1.35;
       cursor: pointer;
     }
+    .card-title:hover {
+      color: var(--primary);
+    }
     .card-desc {
       font-size: 0.82rem;
       color: var(--text-muted);
       margin: 0 0 12px;
-      line-height: 1.4;
+      line-height: 1.45;
+      flex: 1;
     }
 
     .card-footer {
@@ -305,6 +336,10 @@
       font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-xs:hover {
+      filter: brightness(0.96);
     }
     .btn-xs.active-ready {
       background: var(--primary-container);
@@ -315,6 +350,149 @@
       background: var(--tertiary-container);
       border-color: #10B981;
       color: var(--on-tertiary-container);
+    }
+
+    /* =========================================================
+       DASHBOARD / OVERVIEW ANALYTICS STYLES
+       ========================================================= */
+    .dash-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .kpi-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .kpi-pct {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .dash-charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .chart-box {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .chart-box h3 {
+      margin: 0 0 4px;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+    .chart-box p.chart-sub {
+      margin: 0 0 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 12px;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .stage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .stage-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .stage-track {
+      height: 9px;
+      background: var(--surface-container);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .stage-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .uploaded-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .uploaded-mini-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-container);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .uploaded-mini-item:hover {
+      filter: brightness(0.97);
     }
 
     /* Floating Action Button (FAB) */
@@ -381,11 +559,12 @@
       padding: 3px 14px;
     }
 
-    /* Modal Bottom Sheet */
+    /* Modal Bottom Sheet (Mobile) / Centered Dialog (PC) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -513,9 +692,213 @@
       height: 18px;
       accent-color: var(--primary);
     }
+
+    /* =========================================================
+       PC / DESKTOP MODE (Class .pc-mode)
+       ========================================================= */
+    body.pc-mode {
+      padding-left: var(--sidebar-width);
+      padding-bottom: 36px;
+    }
+
+    body.pc-mode aside.pc-sidebar {
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      background: var(--surface);
+      border-right: 1px solid var(--card-border);
+      padding: 22px 16px;
+      z-index: 35;
+      justify-content: space-between;
+    }
+
+    .sidebar-brand h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .sidebar-brand p {
+      margin: 4px 0 18px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .sidebar-cta {
+      width: 100%;
+      justify-content: center;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(11, 87, 208, 0.22);
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .sidebar-nav-btn:hover {
+      background: var(--surface-container);
+      color: var(--text);
+    }
+    .sidebar-nav-btn.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+    .sidebar-badge-count {
+      background: var(--surface);
+      color: var(--text);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--card-border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    body.pc-mode header {
+      padding: 14px 28px;
+    }
+    body.pc-mode .top-bar {
+      max-width: 1280px;
+    }
+    body.pc-mode .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    body.pc-mode main {
+      max-width: 1280px;
+      padding: 22px 28px;
+    }
+
+    body.pc-mode .dashboard-top-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    body.pc-mode .dash-kpi-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    body.pc-mode .dash-charts-grid {
+      grid-template-columns: 1fr 1.25fr;
+      gap: 18px;
+    }
+
+    body.pc-mode .cards-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (min-width: 1320px) {
+      body.pc-mode .cards-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    body.pc-mode nav.bottom-nav,
+    body.pc-mode .fab-add {
+      display: none !important;
+    }
+
+    body.pc-mode .modal-backdrop {
+      align-items: center;
+      padding: 24px;
+    }
+    body.pc-mode .modal-sheet {
+      max-width: 580px;
+      border-radius: 24px;
+      padding: 24px 26px 26px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+      animation: popIn 0.2s ease;
+    }
+    body.pc-mode .sheet-handle {
+      display: none;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
   </style>
 </head>
 <body>
+  <!-- Desktop Left Sidebar -->
+  <aside class="pc-sidebar" aria-label="Navigasi Desktop">
+    <div>
+      <div class="sidebar-brand">
+        <h2>Ngunuta.id Studio</h2>
+        <p>Workspace Konten & Jadwal</p>
+      </div>
+
+      <button class="btn-pill btn-primary sidebar-cta" onclick="openAddModal()">
+        <span>➕</span>
+        <span>Tambah Jadwal Upload</span>
+      </button>
+
+      <div class="sidebar-nav">
+        <button class="sidebar-nav-btn active" data-filter="all" onclick="setFilter('all', this)">
+          <span>📋 Semua Konten</span>
+          <span class="sidebar-badge-count" id="sideAll">13</span>
+        </button>
+        <button class="sidebar-nav-btn" data-filter="prod" onclick="setFilter('prod', this)">
+          <span>🎬 Tahap Produksi</span>
+          <span class="sidebar-badge-count" id="sideProd">13</span>
+        </button>
+        <button class="sidebar-nav-btn" data-filter="ready" onclick="setFilter('ready', this)">
+          <span>✅ Siap Upload</span>
+          <span class="sidebar-badge-count" id="sideReady">0</span>
+        </button>
+        <button class="sidebar-nav-btn" data-filter="dashboard" onclick="setFilter('dashboard', this)">
+          <span>📊 Dashboard</span>
+          <span class="sidebar-badge-count" id="sideDash">0%</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="btn-pill btn-tonal" style="justify-content:center;width:100%;" onclick="exportICS()">
+        📅 Ekspor Semua Alarm (.ics)
+      </button>
+      <button class="btn-pill btn-secondary" style="justify-content:center;width:100%;" onclick="toggleLayoutMode()">
+        📱 Beralih ke Tampilan HP
+      </button>
+    </div>
+  </aside>
+
   <header>
     <div class="top-bar">
       <div class="brand">
@@ -523,6 +906,7 @@
         <p>Jadwal & Checklist Konten</p>
       </div>
       <div class="header-actions">
+        <button class="btn-pill btn-tonal" id="layoutToggleBtn" onclick="toggleLayoutMode()" title="Ganti Tampilan PC / HP">💻 Mode PC</button>
         <button class="btn-pill btn-tonal btn-icon" id="themeToggleBtn" onclick="toggleTheme()" title="Ganti Mode Gelap / Terang" aria-label="Ganti Tema">🌙</button>
         <button class="btn-pill btn-tonal" onclick="exportICS()">📅 Alarm</button>
         <button class="btn-pill btn-primary" onclick="openAddModal()">➕ Jadwal</button>
@@ -531,28 +915,30 @@
   </header>
 
   <main>
-    <div class="summary-card">
-      <div class="summary-row">
-        <div>
-          <h2 id="progressTitle">Progres Tayang Konten</h2>
-          <p id="progressSubtitle">0 dari 13 video selesai tayang</p>
+    <div class="dashboard-top-grid">
+      <div class="summary-card">
+        <div class="summary-row">
+          <div>
+            <h2 id="progressTitle">Progres Tayang Konten</h2>
+            <p id="progressSubtitle">0 dari 13 video selesai tayang</p>
+          </div>
+          <div style="font-size:1.45rem;font-weight:800;" id="progressPct">0%</div>
         </div>
-        <div style="font-size:1.35rem;font-weight:800;" id="progressPct">0%</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
       </div>
-      <div class="progress-bar-wrap">
-        <div class="progress-bar-fill" id="progressBar"></div>
-      </div>
-    </div>
 
-    <div class="reminder-banner">
-      <div class="reminder-info">
-        <strong>🔔 Pengingat Jadwal Upload</strong>
-        <span id="notifStatus">Atur jam pengingat atau ekspor ke kalender HP</span>
-      </div>
-      <div class="reminder-controls">
-        <input type="time" id="reminderTime" value="16:30" onchange="saveReminderTime()" />
-        <button class="btn-pill btn-tonal" onclick="enableNotifications()">Aktifkan</button>
-        <button class="btn-pill btn-primary" onclick="testNotification()">Tes</button>
+      <div class="reminder-banner">
+        <div class="reminder-info">
+          <strong>🔔 Pengingat Jadwal Upload</strong>
+          <span id="notifStatus">Atur jam pengingat atau ekspor ke kalender</span>
+        </div>
+        <div class="reminder-controls">
+          <input type="time" id="reminderTime" value="16:30" onchange="saveReminderTime()" />
+          <button class="btn-pill btn-tonal" onclick="enableNotifications()">Aktifkan</button>
+          <button class="btn-pill btn-primary" onclick="testNotification()">Tes</button>
+        </div>
       </div>
     </div>
 
@@ -577,9 +963,9 @@
       <span class="nav-pill">✅</span>
       <span id="navReady">Siap Upload (0)</span>
     </button>
-    <button class="nav-item" data-filter="done" onclick="setFilter('done', this)">
-      <span class="nav-pill">🚀</span>
-      <span id="navDone">Tayang (0)</span>
+    <button class="nav-item" data-filter="dashboard" onclick="setFilter('dashboard', this)">
+      <span class="nav-pill">📊</span>
+      <span id="navDash">Dashboard</span>
     </button>
   </nav>
 
@@ -631,7 +1017,7 @@
 
       <div style="display:flex;gap:8px;margin-top:18px;">
         <button class="btn-pill btn-tonal" style="flex:1;justify-content:center;" onclick="closeModal('scheduleVideoModal')">Batal</button>
-        <button class="btn-pill btn-secondary" style="flex:1;justify-content:center;" onclick="saveVideoSchedule(true)">📅 Simpan & Alarm HP</button>
+        <button class="btn-pill btn-secondary" style="flex:1;justify-content:center;" onclick="saveVideoSchedule(true)">📅 Simpan & Alarm</button>
         <button class="btn-pill btn-primary" style="flex:1;justify-content:center;" onclick="saveVideoSchedule(false)">💾 Simpan</button>
       </div>
     </div>
@@ -642,7 +1028,7 @@
     <div class="modal-sheet">
       <div class="sheet-handle"></div>
       <h3 id="formModalTitle" style="margin:0 0 4px;font-size:1.12rem;">➕ Tambah Jadwal Upload Baru</h3>
-      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">Jadwal baru akan otomatis masuk ke daftar produksi, checklist, dan ekspor alarm kalender HP.</p>
+      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">Jadwal baru akan otomatis masuk ke daftar produksi, checklist, dan analitik Dashboard.</p>
 
       <input type="hidden" id="editItemId" value="" />
 
@@ -736,6 +1122,46 @@
     let currentFilter = "all";
     let activeTimers = [];
 
+    // PC / Mobile Layout Mode Management
+    function applyLayoutMode(mode) {
+      const isPC = mode === "pc";
+      document.body.classList.toggle("pc-mode", isPC);
+      const btn = document.getElementById("layoutToggleBtn");
+      if (btn) {
+        btn.textContent = isPC ? "📱 Mode HP" : "💻 Mode PC";
+      }
+      if (currentFilter === "dashboard") {
+        setTimeout(drawDashboardCharts, 60);
+      }
+    }
+
+    function toggleLayoutMode() {
+      const isCurrentlyPC = document.body.classList.contains("pc-mode");
+      const nextMode = isCurrentlyPC ? "mobile" : "pc";
+      localStorage.setItem("ngunuta_layout_mode", nextMode);
+      applyLayoutMode(nextMode);
+    }
+
+    (function initLayoutMode() {
+      const savedMode = localStorage.getItem("ngunuta_layout_mode");
+      if (savedMode) {
+        applyLayoutMode(savedMode);
+      } else if (window.innerWidth >= 900) {
+        applyLayoutMode("pc");
+      } else {
+        applyLayoutMode("mobile");
+      }
+    })();
+
+    window.addEventListener("resize", () => {
+      if (!localStorage.getItem("ngunuta_layout_mode")) {
+        applyLayoutMode(window.innerWidth >= 900 ? "pc" : "mobile");
+      }
+      if (currentFilter === "dashboard") {
+        drawDashboardCharts();
+      }
+    });
+
     function saveScheduleList() {
       scheduleList.sort((a, b) => (a.date + (a.time || "17:00")).localeCompare(b.date + (b.time || "17:00")));
       localStorage.setItem("ngunuta_schedule_list_v1", JSON.stringify(scheduleList));
@@ -758,6 +1184,9 @@
       document.getElementById("themeToggleBtn").textContent = isDark ? "☀️" : "🌙";
       document.getElementById("metaThemeColor").setAttribute("content", isDark ? "#0B1120" : "#F8FAFD");
       localStorage.setItem("ngunuta_theme", isDark ? "dark" : "light");
+      if (currentFilter === "dashboard") {
+        setTimeout(drawDashboardCharts, 50);
+      }
     }
 
     function toggleTheme() {
@@ -820,35 +1249,79 @@
 
     function setFilter(filter, btn) {
       currentFilter = filter;
-      document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
-      btn.classList.add("active");
+      document.querySelectorAll(".nav-item, .sidebar-nav-btn").forEach(el => {
+        el.classList.toggle("active", el.getAttribute("data-filter") === filter);
+      });
       render();
     }
 
-    function render() {
-      let countAll = scheduleList.length;
+    function computeAnalytics() {
+      const total = scheduleList.length;
       let countProd = 0, countReady = 0, countDone = 0;
+      let stepCounts = [0, 0, 0, 0, 0, 0];
+      let shortsCount = 0, longCount = 0;
+      let customCount = 0;
 
       scheduleList.forEach(item => {
-        const st = getStatus(getItemState(item.id));
+        const s = getItemState(item.id);
+        const st = getStatus(s);
         if (st === "prod") countProd++;
         else if (st === "ready") countReady++;
         else if (st === "done") countDone++;
+
+        s.checks.forEach((chk, idx) => {
+          if (chk) stepCounts[idx]++;
+        });
+
+        if (item.format === "Shorts") shortsCount++;
+        else longCount++;
+
+        if (String(item.id).startsWith("custom_")) customCount++;
       });
 
-      document.getElementById("navAll").textContent = `Semua (${countAll})`;
-      document.getElementById("navProd").textContent = `Produksi (${countProd})`;
-      document.getElementById("navReady").textContent = `Siap Upload (${countReady})`;
-      document.getElementById("navDone").textContent = `Tayang (${countDone})`;
+      const pct = (n) => total > 0 ? Math.round((n / total) * 100) : 0;
 
-      const pct = countAll > 0 ? Math.round((countDone / countAll) * 100) : 0;
-      document.getElementById("progressPct").textContent = `${pct}%`;
-      document.getElementById("progressBar").style.width = `${pct}%`;
-      document.getElementById("progressSubtitle").textContent = `${countDone} tayang • ${countReady} siap upload • ${countProd} tahap produksi`;
+      return {
+        total,
+        countProd,
+        countReady,
+        countDone,
+        stepCounts,
+        stepPcts: stepCounts.map(pct),
+        pctProd: pct(countProd),
+        pctReady: pct(countReady),
+        pctDone: pct(countDone),
+        shortsCount,
+        longCount,
+        customCount,
+        defaultCount: total - customCount
+      };
+    }
+
+    function render() {
+      const stats = computeAnalytics();
+
+      document.getElementById("navAll").textContent = `Semua (${stats.total})`;
+      document.getElementById("navProd").textContent = `Produksi (${stats.countProd})`;
+      document.getElementById("navReady").textContent = `Siap Upload (${stats.countReady})`;
+      document.getElementById("navDash").textContent = `Dashboard`;
+
+      document.getElementById("sideAll").textContent = stats.total;
+      document.getElementById("sideProd").textContent = stats.countProd;
+      document.getElementById("sideReady").textContent = stats.countReady;
+      document.getElementById("sideDash").textContent = `${stats.pctDone}%`;
+
+      document.getElementById("progressPct").textContent = `${stats.pctDone}%`;
+      document.getElementById("progressBar").style.width = `${stats.pctDone}%`;
+      document.getElementById("progressSubtitle").textContent = `${stats.countDone} tayang • ${stats.countReady} siap upload • ${stats.countProd} tahap produksi`;
 
       const container = document.getElementById("contentList");
       container.innerHTML = "";
-      let lastWeek = "";
+
+      if (currentFilter === "dashboard") {
+        renderDashboardView(container, stats);
+        return;
+      }
 
       const filtered = scheduleList.filter(item => {
         if (currentFilter === "all") return true;
@@ -860,55 +1333,309 @@
         return;
       }
 
+      const groups = [];
       filtered.forEach(item => {
-        if (item.week !== lastWeek) {
-          const h = document.createElement("div");
-          h.className = "section-title";
-          h.textContent = item.week;
-          container.appendChild(h);
-          lastWeek = item.week;
+        let grp = groups.find(g => g.week === item.week);
+        if (!grp) {
+          grp = { week: item.week, items: [] };
+          groups.push(grp);
         }
-
-        const s = getItemState(item.id);
-        const st = getStatus(s);
-        const doneSteps = s.checks.filter(Boolean).length;
-        const dateLabel = formatIndoDate(item.date, item.time);
-        const remBadge = item.reminder ? `<span class="badge badge-reminder">${REMINDER_LABELS[item.reminder] || "🔔 15 mnt sebelum"}</span>` : "";
-
-        const statusBadge = st === "done"
-          ? `<span class="badge badge-status-done">🚀 Sudah Tayang</span>`
-          : st === "ready"
-          ? `<span class="badge badge-status-ready">✅ Siap Upload</span>`
-          : `<span class="badge badge-status-prod">🎬 Produksi</span>`;
-
-        const formatBadge = item.format === "Shorts"
-          ? `<span class="badge badge-shorts">Shorts</span>`
-          : `<span class="badge badge-long">Long-Form</span>`;
-
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-          <div class="card-header">
-            <div class="badges">
-              <span class="badge badge-date">${dateLabel}</span>
-              ${formatBadge}
-              ${remBadge}
-            </div>
-            ${statusBadge}
-          </div>
-          <div class="card-title" onclick="openDetail('${item.id}')">${item.title}</div>
-          <p class="card-desc">${item.desc || "Belum ada deskripsi konsep."}</p>
-          <div class="card-footer">
-            <span class="step-counter" onclick="openDetail('${item.id}')" style="cursor:pointer;">Checklist: ${doneSteps}/6 ▾</span>
-            <div class="quick-actions">
-              <button class="btn-xs ${st === 'ready' ? 'active-ready' : ''}" onclick="markReady('${item.id}', event)">✓ Produksi</button>
-              <button class="btn-xs" onclick="openScheduleVideoModal('${item.id}', event)">📅 Jadwal</button>
-              <button class="btn-xs ${st === 'done' ? 'active-done' : ''}" onclick="markDone('${item.id}', event)">🚀 Upload</button>
-            </div>
-          </div>
-        `;
-        container.appendChild(card);
+        grp.items.push(item);
       });
+
+      groups.forEach(grp => {
+        const section = document.createElement("section");
+        section.className = "section-group";
+
+        const h = document.createElement("div");
+        h.className = "section-title";
+        h.textContent = grp.week;
+        section.appendChild(h);
+
+        const grid = document.createElement("div");
+        grid.className = "cards-grid";
+
+        grp.items.forEach(item => {
+          const s = getItemState(item.id);
+          const st = getStatus(s);
+          const doneSteps = s.checks.filter(Boolean).length;
+          const dateLabel = formatIndoDate(item.date, item.time);
+          const remBadge = item.reminder ? `<span class="badge badge-reminder">${REMINDER_LABELS[item.reminder] || "🔔 15 mnt sebelum"}</span>` : "";
+
+          const statusBadge = st === "done"
+            ? `<span class="badge badge-status-done">🚀 Sudah Tayang</span>`
+            : st === "ready"
+            ? `<span class="badge badge-status-ready">✅ Siap Upload</span>`
+            : `<span class="badge badge-status-prod">🎬 Produksi</span>`;
+
+          const formatBadge = item.format === "Shorts"
+            ? `<span class="badge badge-shorts">Shorts</span>`
+            : `<span class="badge badge-long">Long-Form</span>`;
+
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div>
+              <div class="card-header">
+                <div class="badges">
+                  <span class="badge badge-date">${dateLabel}</span>
+                  ${formatBadge}
+                  ${remBadge}
+                </div>
+                ${statusBadge}
+              </div>
+              <div class="card-title" onclick="openDetail('${item.id}')">${item.title}</div>
+              <p class="card-desc">${item.desc || "Belum ada deskripsi konsep."}</p>
+            </div>
+            <div class="card-footer">
+              <span class="step-counter" onclick="openDetail('${item.id}')" style="cursor:pointer;">Checklist: ${doneSteps}/6 ▾</span>
+              <div class="quick-actions">
+                <button class="btn-xs ${st === 'ready' ? 'active-ready' : ''}" onclick="markReady('${item.id}', event)">✓ Produksi</button>
+                <button class="btn-xs" onclick="openScheduleVideoModal('${item.id}', event)">📅 Jadwal</button>
+                <button class="btn-xs ${st === 'done' ? 'active-done' : ''}" onclick="markDone('${item.id}', event)">🚀 Upload</button>
+              </div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        section.appendChild(grid);
+        container.appendChild(section);
+      });
+    }
+
+    function renderDashboardView(container, stats) {
+      const stepColors = ["#0B57D0", "#6366F1", "#8B5CF6", "#F59E0B", "#EC4899", "#10B981"];
+      const stageBarsHtml = STEPS.map((stepName, idx) => `
+        <div>
+          <div class="stage-row-head">
+            <span>${stepName}</span>
+            <span>${stats.stepCounts[idx]}/${stats.total} (${stats.stepPcts[idx]}%)</span>
+          </div>
+          <div class="stage-track">
+            <div class="stage-fill" style="width:${stats.stepPcts[idx]}%;background:${stepColors[idx]};"></div>
+          </div>
+        </div>
+      `).join("");
+
+      const uploadedItems = scheduleList.filter(item => getStatus(getItemState(item.id)) === "done");
+      const uploadedListHtml = uploadedItems.length === 0
+        ? `<p style="font-size:0.82rem;color:var(--text-muted);margin:0;">Belum ada konten yang ditandai selesai upload.</p>`
+        : uploadedItems.map(item => `
+            <div class="uploaded-mini-item" onclick="openDetail('${item.id}')">
+              <div>
+                <strong>${item.title}</strong>
+                <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">${formatIndoDate(item.date, item.time)} • ${item.format}</div>
+              </div>
+              <span class="badge badge-status-done">🚀 Tayang</span>
+            </div>
+          `).join("");
+
+      container.innerHTML = `
+        <div class="section-title">📊 Ringkasan & Analitik Produksi Konten</div>
+
+        <div class="dash-kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Konten</div>
+            <div class="kpi-value-row">
+              <span class="kpi-num">${stats.total}</span>
+              <span class="kpi-pct">${stats.shortsCount}S / ${stats.longCount}L</span>
+            </div>
+            <div class="kpi-sub">+${stats.customCount} jadwal baru ditambahkan</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Selesai Riset & Skrip</div>
+            <div class="kpi-value-row">
+              <span class="kpi-num">${stats.stepCounts[0]}</span>
+              <span class="kpi-pct">${stats.stepPcts[0]}%</span>
+            </div>
+            <div class="kpi-sub">Tahap 1 dari ${stats.total} video</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Selesai Editing</div>
+            <div class="kpi-value-row">
+              <span class="kpi-num">${stats.stepCounts[3]}</span>
+              <span class="kpi-pct">${stats.stepPcts[3]}%</span>
+            </div>
+            <div class="kpi-sub">Tahap 4 dari ${stats.total} video</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Sudah Upload / Tayang</div>
+            <div class="kpi-value-row">
+              <span class="kpi-num">${stats.countDone}</span>
+              <span class="kpi-pct" style="background:var(--tertiary-container);color:var(--on-tertiary-container);">${stats.pctDone}%</span>
+            </div>
+            <div class="kpi-sub">${stats.countReady} siap upload • ${stats.countProd} produksi</div>
+          </div>
+        </div>
+
+        <div class="dash-charts-grid">
+          <div class="chart-box">
+            <h3>Distribusi Status Konten</h3>
+            <p class="chart-sub">Proporsi konten dalam tahap produksi, siap upload, dan sudah tayang</p>
+            <div class="canvas-wrap">
+              <canvas id="statusDonutChart" width="240" height="240"></canvas>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-dot" style="background:#F59E0B;"></span>Produksi (${stats.countProd} • ${stats.pctProd}%)</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#0B57D0;"></span>Siap Upload (${stats.countReady} • ${stats.pctReady}%)</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#10B981;"></span>Tayang (${stats.countDone} • ${stats.pctDone}%)</span>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <h3>Grafik Persentase Proses Produksi</h3>
+            <p class="chart-sub">Perbandingan capaian Riset, VO, Visual, Editing, SEO, dan Upload</p>
+            <div class="canvas-wrap">
+              <canvas id="stageBarChart" width="460" height="240"></canvas>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item">Shorts: ${stats.shortsCount} video</span>
+              <span class="legend-item">Long-Form: ${stats.longCount} video</span>
+              <span class="legend-item">Konten Tambahan: ${stats.customCount} video</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-charts-grid">
+          <div class="chart-box">
+            <h3>Detail Persentase 6 Tahap Produksi</h3>
+            <p class="chart-sub">Rincian progres tiap langkah kerja dari riset hingga upload</p>
+            <div class="stage-list">${stageBarsHtml}</div>
+          </div>
+
+          <div class="chart-box">
+            <h3>🚀 Riwayat Konten Sudah Tayang (${uploadedItems.length})</h3>
+            <p class="chart-sub">Ketuk judul video untuk melihat catatan evaluasi atau tautan YouTube</p>
+            <div class="uploaded-mini-list">${uploadedListHtml}</div>
+          </div>
+        </div>
+      `;
+
+      requestAnimationFrame(drawDashboardCharts);
+    }
+
+    function drawDashboardCharts() {
+      const stats = computeAnalytics();
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const textColor = isDark ? "#F1F5F9" : "#1F1F1F";
+      const mutedColor = isDark ? "#94A3B8" : "#5F6368";
+      const gridColor = isDark ? "rgba(148, 163, 184, 0.16)" : "rgba(100, 116, 139, 0.16)";
+
+      // 1. Donut Chart: Status Konten
+      const donutCanvas = document.getElementById("statusDonutChart");
+      if (donutCanvas) {
+        const dpr = window.devicePixelRatio || 1;
+        const size = 220;
+        donutCanvas.width = size * dpr;
+        donutCanvas.height = size * dpr;
+        donutCanvas.style.width = size + "px";
+        donutCanvas.style.height = size + "px";
+        const ctx = donutCanvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+
+        const cx = size / 2, cy = size / 2, radius = 78, lineWidth = 26;
+        const segments = [
+          { val: stats.countProd, color: "#F59E0B" },
+          { val: stats.countReady, color: "#0B57D0" },
+          { val: stats.countDone, color: "#10B981" }
+        ];
+
+        ctx.clearRect(0, 0, size, size);
+        let startAngle = -Math.PI / 2;
+        const total = Math.max(1, stats.total);
+
+        segments.forEach(seg => {
+          if (seg.val <= 0) return;
+          const slice = (seg.val / total) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, startAngle, startAngle + slice);
+          ctx.strokeStyle = seg.color;
+          ctx.lineWidth = lineWidth;
+          ctx.lineCap = "butt";
+          ctx.stroke();
+          startAngle += slice;
+        });
+
+        ctx.fillStyle = textColor;
+        ctx.font = "800 26px 'Segoe UI', Roboto, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`${stats.pctDone}%`, cx, cy - 6);
+
+        ctx.fillStyle = mutedColor;
+        ctx.font = "600 11px 'Segoe UI', Roboto, sans-serif";
+        ctx.fillText("Selesai Upload", cx, cy + 15);
+      }
+
+      // 2. Bar Chart: Persentase Tiap Tahap Produksi
+      const barCanvas = document.getElementById("stageBarChart");
+      if (barCanvas) {
+        const parentW = barCanvas.parentElement.clientWidth || 420;
+        const w = Math.min(520, Math.max(290, parentW));
+        const h = 225;
+        const dpr = window.devicePixelRatio || 1;
+        barCanvas.width = w * dpr;
+        barCanvas.height = h * dpr;
+        barCanvas.style.width = w + "px";
+        barCanvas.style.height = h + "px";
+        const ctx = barCanvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const padLeft = 34, padRight = 12, padTop = 22, padBottom = 32;
+        const chartW = w - padLeft - padRight;
+        const chartH = h - padTop - padBottom;
+
+        [0, 50, 100].forEach(tick => {
+          const y = padTop + chartH - (tick / 100) * chartH;
+          ctx.strokeStyle = gridColor;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(w - padRight, y);
+          ctx.stroke();
+
+          ctx.fillStyle = mutedColor;
+          ctx.font = "600 10px 'Segoe UI', Roboto, sans-serif";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`${tick}%`, padLeft - 6, y);
+        });
+
+        const labels = ["Riset", "VO", "Visual", "Editing", "SEO", "Upload"];
+        const colors = ["#0B57D0", "#6366F1", "#8B5CF6", "#F59E0B", "#EC4899", "#10B981"];
+        const slotW = chartW / labels.length;
+        const barW = Math.min(34, slotW * 0.56);
+
+        labels.forEach((lbl, i) => {
+          const pct = stats.stepPcts[i];
+          const bh = (pct / 100) * chartH;
+          const x = padLeft + i * slotW + (slotW - barW) / 2;
+          const y = padTop + chartH - bh;
+
+          ctx.fillStyle = colors[i];
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(x, y, barW, Math.max(2, bh), [6, 6, 0, 0]);
+          } else {
+            ctx.rect(x, y, barW, Math.max(2, bh));
+          }
+          ctx.fill();
+
+          ctx.fillStyle = textColor;
+          ctx.font = "700 10px 'Segoe UI', Roboto, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`${pct}%`, x + barW / 2, y - 7);
+
+          ctx.fillStyle = mutedColor;
+          ctx.font = "600 11px 'Segoe UI', Roboto, sans-serif";
+          ctx.fillText(lbl, x + barW / 2, padTop + chartH + 16);
+        });
+      }
     }
 
     function openDetail(id) {
@@ -936,6 +1663,7 @@
           <div style="display:flex;gap:6px;">
             <button class="btn-xs" onclick="openEditModal('${id}')">✏️ Edit</button>
             <button class="btn-xs" style="color:#EF4444;" onclick="deleteScheduleItem('${id}')">🗑️</button>
+            <button class="btn-xs" onclick="closeModal('detailModal')">✕</button>
           </div>
         </div>
         <h3 style="margin:0 0 6px;font-size:1.1rem;">${item.title}</h3>
@@ -967,7 +1695,6 @@
       document.getElementById("detailModal").classList.add("open");
     }
 
-    // Modal Jadwal Upload & Pengingat (1 jam, 15 menit, 10 menit)
     function openScheduleVideoModal(id, e) {
       if (e) e.stopPropagation();
       const item = scheduleList.find(x => x.id === id);
@@ -1111,13 +1838,19 @@
       }
     }
 
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        ["detailModal", "scheduleVideoModal", "addModal"].forEach(closeModal);
+      }
+    });
+
     function saveReminderTime() {
       localStorage.setItem("ngunuta_reminder_time", document.getElementById("reminderTime").value);
     }
 
     async function enableNotifications() {
       if (!("Notification" in window)) {
-        alert("Browser ini belum mendukung notifikasi web. Gunakan tombol '📅 Alarm' untuk menyinkronkan ke Kalender HP.");
+        alert("Browser ini belum mendukung notifikasi web. Gunakan tombol '📅 Alarm' untuk menyinkronkan ke Kalender.");
         return;
       }
       const perm = await Notification.requestPermission();
